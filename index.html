@@ -444,8 +444,16 @@
     .parts li.sum .n { color: var(--sage); }
     .parts-empty { margin: 0; padding: 10px 12px; font-size: 0.9rem; color: var(--ink-soft); }
 
+    /* Editions: regular and NVIDIA */
+    .edition-head { margin: 32px 0 18px; }
+    .edition-head h3 { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; margin: 0 0 6px; font-size: 1.5rem; letter-spacing: -0.02em; }
+    .edition-head p { margin: 0; max-width: 700px; color: var(--ink-soft); }
+    .edition-head a { color: var(--deep); font-weight: 600; }
+    .edition .edition-head { margin: 0 0 28px; }
+    #nvidia { scroll-margin-top: 100px; }
+
     /* Build the disk image */
-    .build {
+    .edition, .build {
       margin-top: 20px;
       border-radius: var(--r-lg);
       padding: clamp(24px, 4vw, 44px);
@@ -554,13 +562,16 @@
       border-radius: var(--r-lg);
       padding: clamp(24px, 4vw, 40px);
       display: grid;
-      grid-template-columns: 1fr 1.3fr;
+      grid-template-columns: 1fr 1.6fr;
       gap: 32px;
       align-items: center;
     }
     @media (max-width: 860px) { .rebase { grid-template-columns: 1fr; } }
     .rebase h3 { margin: 0 0 8px; font-size: 1.35rem; letter-spacing: -0.015em; }
     .rebase p { margin: 0; color: var(--ink-soft); font-size: 0.96rem; }
+    .rebase-cmds { min-width: 0; }
+    .rebase-cmds h4 { margin: 0 0 8px; font-size: 0.93rem; }
+    .rebase-cmds .code-wrap + h4 { margin-top: 18px; }
     .code-wrap { position: relative; min-width: 0; }
     .code {
       margin: 0;
@@ -733,18 +744,22 @@
             <h3 data-release-name>Mutsu OS 0.9.0 Beta</h3>
             <span class="tag">Beta</span>
           </div>
-          <p class="release-sub"><span data-release-date>Released November 15, 2026</span> · Live USB for 64-bit PCs with UEFI</p>
+          <p class="release-sub"><span data-release-date>Released December 25, 2026</span> · Live USB for 64-bit PCs with UEFI</p>
         </div>
-        <a class="btn btn-outline" data-release-link href="https://github.com/markymark5127/mutsu-os/releases/tag/v0.9.0-beta.20261115" target="_blank" rel="noopener">Release notes</a>
+        <a class="btn btn-outline" data-release-link href="https://github.com/markymark5127/mutsu-os/releases/tag/v0.9.0-beta.20261225" target="_blank" rel="noopener">Release notes</a>
       </div>
 
+      <div class="edition-head">
+        <h3>Mutsu OS <span class="tag sage">AMD and Intel graphics</span></h3>
+        <p>The regular version. Pick one of these two live USBs. Using an NVIDIA card? <a href="#nvidia">Get the NVIDIA version</a>.</p>
+      </div>
       <div class="variants">
         <article class="variant glass" data-variant="online">
           <div class="variant-head">
             <h3>Online</h3>
             <span class="tag sage">Smaller</span>
           </div>
-          <p class="variant-meta" data-meta>About 5 GB · 16 GB USB stick or larger</p>
+          <p class="variant-meta" data-meta>About 6 GB · 16 GB USB stick or larger</p>
           <p class="desc">A smaller download. You'll need Wi-Fi or Ethernet while installing, because the installer downloads Mutsu OS.</p>
           <div class="parts" data-parts>
             <p class="parts-empty">Looking up the download parts…</p>
@@ -755,12 +770,40 @@
             <h3>Offline</h3>
             <span class="tag sage">Everything included</span>
           </div>
-          <p class="variant-meta" data-meta>About 21 GB · 32 GB USB stick or larger</p>
+          <p class="variant-meta" data-meta>About 19 GB · 32 GB USB stick or larger</p>
           <p class="desc">Everything is on the USB stick, so you can install without an internet connection.</p>
           <div class="parts" data-parts>
             <p class="parts-empty">Looking up the download parts…</p>
           </div>
         </article>
+      </div>
+
+      <div class="edition glass" id="nvidia">
+        <div class="edition-head">
+          <h3>Mutsu OS for NVIDIA <span class="tag sage">RTX 20, GTX 16 and newer</span></h3>
+          <p>The same Mutsu OS with the NVIDIA driver built in. It doesn't have its own live USB yet, so you install the regular version and then switch with one command.</p>
+        </div>
+        <ol class="steps">
+          <li>
+            <h4>Install Mutsu OS</h4>
+            <p>Use the Online or Offline download above.</p>
+          </li>
+          <li>
+            <h4>Switch to the NVIDIA version</h4>
+            <p>Connect to the internet, open Terminal on the installed system and run:</p>
+            <div class="code-wrap"><button class="copy" type="button">Copy</button><pre class="code"><code>sudo bootc switch --enforce-container-sigpolicy ghcr.io/markymark5127/mutsu-os-nvidia:beta</code></pre></div>
+          </li>
+          <li>
+            <h4>If Secure Boot is on, enroll the driver's key</h4>
+            <p>You only do this once. Without it, the NVIDIA driver won't load.</p>
+            <div class="code-wrap"><button class="copy" type="button">Copy</button><pre class="code"><code>ujust enroll-secure-boot-key</code></pre></div>
+          </li>
+          <li>
+            <h4>Restart</h4>
+            <p>Software Updates keeps you on the NVIDIA version from then on. To go back, run <code>sudo bootc rollback</code> and restart.</p>
+          </li>
+        </ol>
+        <p class="after"><strong>This version is new.</strong> It passes the same automated checks as the regular one, but it hasn't been tested on real NVIDIA hardware yet. GeForce cards older than the GTX 16 series aren't supported.</p>
       </div>
 
       <div class="build glass" id="build">
@@ -793,8 +836,8 @@
             <li>
               <h4>Download every part into one folder</h4>
               <p>Get all the <code>.7z.001</code>, <code>.002</code>… parts and the <code>.iso.sha256</code> file. You can also download them all at once with the GitHub CLI:</p>
-              <div class="code-wrap"><button class="copy" type="button">Copy</button><pre class="code"><code>gh release download <span data-tag>v0.9.0-beta.20261115</span> --repo markymark5127/mutsu-os \
-  --pattern '<span data-base>mutsu-os-0.9.0-beta.20261115-live-online</span>.iso*'</code></pre></div>
+              <div class="code-wrap"><button class="copy" type="button">Copy</button><pre class="code"><code>gh release download <span data-tag>v0.9.0-beta.20261225</span> --repo markymark5127/mutsu-os \
+  --pattern '<span data-base>mutsu-os-0.9.0-beta.20261225-live-online</span>.iso*'</code></pre></div>
             </li>
             <li>
               <h4>Install 7-Zip</h4>
@@ -806,17 +849,17 @@ sudo apt install 7zip</code></pre></div>
             <li>
               <h4>Extract the ISO</h4>
               <p>Open only the first part. 7-Zip finds the others in the same folder.</p>
-              <div class="code-wrap"><button class="copy" type="button">Copy</button><pre class="code"><code>7z x <span data-base>mutsu-os-0.9.0-beta.20261115-live-online</span>.iso.7z.001</code></pre></div>
+              <div class="code-wrap"><button class="copy" type="button">Copy</button><pre class="code"><code>7z x <span data-base>mutsu-os-0.9.0-beta.20261225-live-online</span>.iso.7z.001</code></pre></div>
             </li>
             <li>
               <h4>Check the download</h4>
               <p>It should print <code>OK</code>. If it doesn't, download the parts again.</p>
-              <div class="code-wrap"><button class="copy" type="button">Copy</button><pre class="code"><code>sha256sum -c <span data-base>mutsu-os-0.9.0-beta.20261115-live-online</span>.iso.sha256</code></pre></div>
+              <div class="code-wrap"><button class="copy" type="button">Copy</button><pre class="code"><code>sha256sum -c <span data-base>mutsu-os-0.9.0-beta.20261225-live-online</span>.iso.sha256</code></pre></div>
             </li>
             <li>
               <h4>Write it to a USB stick</h4>
               <p>Use <a href="https://flathub.org/apps/org.fedoraproject.MediaWriter" target="_blank" rel="noopener">Fedora Media Writer</a> and choose <strong>Custom image</strong>, or use <code>dd</code>. Run <code>lsblk</code> first to find your stick and replace <code>/dev/sdX</code> with it. <span class="warn">This erases the USB stick.</span></p>
-              <div class="code-wrap"><button class="copy" type="button">Copy</button><pre class="code"><code>sudo dd if=<span data-base>mutsu-os-0.9.0-beta.20261115-live-online</span>.iso of=/dev/sdX bs=4M status=progress oflag=sync</code></pre></div>
+              <div class="code-wrap"><button class="copy" type="button">Copy</button><pre class="code"><code>sudo dd if=<span data-iso>mutsu-os-live-online.iso</span> of=/dev/sdX bs=4M status=progress oflag=sync</code></pre></div>
             </li>
           </ol>
         </div>
@@ -833,12 +876,12 @@ sudo apt install 7zip</code></pre></div>
             </li>
             <li>
               <h4>Extract the ISO</h4>
-              <p>Right-click <code><span data-base>mutsu-os-0.9.0-beta.20261115-live-online</span>.iso.7z.001</code> and choose <strong>7-Zip → Extract Here</strong>. On Windows 11, click <strong>Show more options</strong> first.</p>
+              <p>Right-click <code><span data-base>mutsu-os-0.9.0-beta.20261225-live-online</span>.iso.7z.001</code> and choose <strong>7-Zip → Extract Here</strong>. On Windows 11, click <strong>Show more options</strong> first.</p>
             </li>
             <li>
               <h4>Check the download</h4>
               <p>In PowerShell, run this from that folder. The hash it prints should match the one in the <code>.iso.sha256</code> file (open it in Notepad).</p>
-              <div class="code-wrap"><button class="copy" type="button">Copy</button><pre class="code"><code>Get-FileHash .\<span data-base>mutsu-os-0.9.0-beta.20261115-live-online</span>.iso -Algorithm SHA256</code></pre></div>
+              <div class="code-wrap"><button class="copy" type="button">Copy</button><pre class="code"><code>Get-FileHash .\<span data-iso>mutsu-os-live-online.iso</span> -Algorithm SHA256</code></pre></div>
             </li>
             <li>
               <h4>Write it to a USB stick</h4>
@@ -860,13 +903,13 @@ sudo apt install 7zip</code></pre></div>
             </li>
             <li>
               <h4>Extract the ISO</h4>
-              <p>Open <code><span data-base>mutsu-os-0.9.0-beta.20261115-live-online</span>.iso.7z.001</code> with Keka, or run:</p>
-              <div class="code-wrap"><button class="copy" type="button">Copy</button><pre class="code"><code>7zz x <span data-base>mutsu-os-0.9.0-beta.20261115-live-online</span>.iso.7z.001</code></pre></div>
+              <p>Open <code><span data-base>mutsu-os-0.9.0-beta.20261225-live-online</span>.iso.7z.001</code> with Keka, or run:</p>
+              <div class="code-wrap"><button class="copy" type="button">Copy</button><pre class="code"><code>7zz x <span data-base>mutsu-os-0.9.0-beta.20261225-live-online</span>.iso.7z.001</code></pre></div>
             </li>
             <li>
               <h4>Check the download</h4>
               <p>It should print <code>OK</code>. If it doesn't, download the parts again.</p>
-              <div class="code-wrap"><button class="copy" type="button">Copy</button><pre class="code"><code>shasum -a 256 -c <span data-base>mutsu-os-0.9.0-beta.20261115-live-online</span>.iso.sha256</code></pre></div>
+              <div class="code-wrap"><button class="copy" type="button">Copy</button><pre class="code"><code>shasum -a 256 -c <span data-base>mutsu-os-0.9.0-beta.20261225-live-online</span>.iso.sha256</code></pre></div>
             </li>
             <li>
               <h4>Write it to a USB stick</h4>
@@ -894,8 +937,14 @@ sudo apt install 7zip</code></pre></div>
           <h3>Switch without reinstalling</h3>
           <p>If you run a bootc-based system, you can move to the Mutsu OS beta in place and switch back with <code>bootc rollback</code>.</p>
         </div>
-        <div class="code-wrap"><button class="copy" type="button">Copy</button><pre class="code"><code>sudo bootc switch ghcr.io/markymark5127/mutsu-os:beta
+        <div class="rebase-cmds">
+          <h4>AMD and Intel graphics</h4>
+          <div class="code-wrap"><button class="copy" type="button">Copy</button><pre class="code"><code>sudo bootc switch ghcr.io/markymark5127/mutsu-os:beta
 systemctl reboot</code></pre></div>
+          <h4>NVIDIA (RTX 20, GTX 16 and newer)</h4>
+          <div class="code-wrap"><button class="copy" type="button">Copy</button><pre class="code"><code>sudo bootc switch ghcr.io/markymark5127/mutsu-os-nvidia:beta
+systemctl reboot</code></pre></div>
+        </div>
       </div>
     </div>
   </section>
@@ -915,7 +964,6 @@ systemctl reboot</code></pre></div>
 
   <script>
     const REPO = 'markymark5127/mutsu-os';
-    const FALLBACK = { tag: 'v0.9.0-beta.20261115', url: 'https://github.com/markymark5127/mutsu-os/releases/tag/v0.9.0-beta.20261115' };
     const DL_ICON = '<svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m0 0-5-5m5 5 5-5M5 21h14"/></svg>';
     const setAll = (sel, fn) => document.querySelectorAll(sel).forEach(fn);
     const esc = t => String(t).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -923,12 +971,15 @@ systemctl reboot</code></pre></div>
 
     // File names for the build instructions; replaced with the real ones once the release loads.
     const state = {
-      tag: FALLBACK.tag,
+      tag: 'v0.9.0-beta.20261225',
       pick: 'online',
-      base: { online: 'mutsu-os-0.9.0-beta.20261115-live-online', offline: 'mutsu-os-0.9.0-beta.20261115-live' }
+      // What each archive extracts to (build-live-iso.yml keeps these names the same for every release).
+      iso: { online: 'mutsu-os-live-online.iso', offline: 'mutsu-os-live.iso' },
+      base: { online: 'mutsu-os-0.9.0-beta.20261225-live-online', offline: 'mutsu-os-0.9.0-beta.20261225-live' }
     };
     function renderNames() {
       setAll('[data-base]', el => el.textContent = state.base[state.pick]);
+      setAll('[data-iso]', el => el.textContent = state.iso[state.pick]);
       setAll('[data-tag]', el => el.textContent = state.tag);
     }
 
@@ -967,8 +1018,6 @@ systemctl reboot</code></pre></div>
       state.base = { online: stem + '-live-online', offline: stem + '-live' };
       const assets = rel.assets || [];
       for (const variant of ['online', 'offline']) {
-        const first = assets.find(a => a.name.endsWith(variant === 'online' ? '-live-online.iso.7z.001' : '-live.iso.7z.001'));
-        if (first) state.base[variant] = first.name.replace(/\.iso\.7z\.001$/, '');
         const base = state.base[variant];
         const parts = assets.filter(a => a.name.startsWith(base + '.iso.7z.') && /\.7z\.\d{3}$/.test(a.name))
                             .sort((a, b) => a.name.localeCompare(b.name));
@@ -983,11 +1032,13 @@ systemctl reboot</code></pre></div>
       .then(list => {
         const published = list.filter(r => !r.draft);
         if (!published.length) throw new Error('none');
-        // Newest release that has live USB parts attached, otherwise the newest release.
-        applyRelease(published.find(r => (r.assets || []).some(a => /\.iso\.7z\.001$/.test(a.name))) || published[0]);
+        // Newest release with both live USBs attached, otherwise the newest release.
+        const has = (r, end) => (r.assets || []).some(a => a.name === 'mutsu-os-' + r.tag_name.replace(/^v/, '') + end);
+        const ready = r => ['-live-online', '-live'].every(v => has(r, v + '.iso.7z.001') && has(r, v + '.iso.sha256'));
+        applyRelease(published.find(ready) || published[0]);
       })
       .catch(() => {
-        ['online', 'offline'].forEach(v => renderParts(v, [], null, FALLBACK.url));
+        setAll('[data-parts]', box => box.innerHTML = '<p class="parts-empty">Couldn\'t load the file list from GitHub. <a href="https://github.com/' + REPO + '/releases" target="_blank" rel="noopener">Download the parts from the releases page</a>.</p>');
       });
 
     // OS tabs, defaulting to the visitor's system
